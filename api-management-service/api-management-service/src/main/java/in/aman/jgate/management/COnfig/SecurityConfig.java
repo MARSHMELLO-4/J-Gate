@@ -34,7 +34,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/platform/**").hasRole("PLATFORM_ADMIN")
                         .requestMatchers("/api/tenant/**").hasRole("TENANT_ADMIN")
                         .requestMatchers("/api/gateway/**").hasRole("GATEWAY_SERVICE")
-                        .anyRequest().authenticated()
+                        .requestMatchers( "/v3/api-docs/**",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html").permitAll().anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(resourceServer -> resourceServer.jwt(jwt ->
                         jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
