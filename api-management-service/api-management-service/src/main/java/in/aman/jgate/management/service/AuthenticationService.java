@@ -72,7 +72,7 @@ public class AuthenticationService {
                .claim("role", role);
 
        if(organisationId != null){
-           claims.claim("organisationId", organisationId);
+           claims.claim("organizationId", organisationId);
        }
 
        JwsHeader jwsHeader = JwsHeader.with(MacAlgorithm.HS256).build();
