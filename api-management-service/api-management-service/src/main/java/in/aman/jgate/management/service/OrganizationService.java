@@ -7,6 +7,7 @@ import in.aman.jgate.management.Repsitory.RoleRepository;
 import in.aman.jgate.management.dto.requestDto.OrganizationRequest;
 import in.aman.jgate.management.dto.requestDto.OrganizationStatusRequest;
 import in.aman.jgate.management.dto.requestDto.TenantAdminRequest;
+import in.aman.jgate.management.dto.requestDto.TenantOrganizationRequest;
 import in.aman.jgate.management.dto.responseDto.OrganizationResponse;
 import in.aman.jgate.management.dto.responseDto.TenantAdminResponse;
 import in.aman.jgate.management.entity.ManagementUser;
@@ -29,15 +30,18 @@ public class OrganizationService {
     private final ManagementUserRepository managementUserRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final TenantContext tenantContext;
 
     public OrganizationService(OrganizationRepository organizationRepository,
                                ManagementUserRepository managementUserRepository,
                                RoleRepository roleRepository,
-                               PasswordEncoder passwordEncoder){
+                               PasswordEncoder passwordEncoder,
+                               TenantContext tenantContext){
         this.organizationRepository = organizationRepository;
         this.managementUserRepository = managementUserRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
+        this.tenantContext = tenantContext;
     }
 
     @Transactional
@@ -189,6 +193,36 @@ public class OrganizationService {
 
         managementUserRepository.delete(user);
     }
+
+    // -->  methods for tenant admin
+
+    @Transactional(readOnly = true)
+    public OrganizationResponse getOwnOrganization(){
+        //here we have to write a code for tenant fetching the org for the tenant organization
+        return OrganizationResponse.from(tenantContext.getOrganization());
+        //this function is fetching the organization from the auth's organization id
+    }
+
+    @Transactional
+    public OrganizationResponse updateOwnOrganization(TenantOrganizationRequest request){
+        long startedAt = System.nanoTime();
+
+        Organization organization = tenantContext.getOrganization();
+
+        if(!organization.getName().equalsIgnoreCase(request.getName()) &&
+        organizationRepository.existsByNameIgnoreCase(request.getName())){
+            throw new ApiException(HttpStatus.CONFLICT,
+                    "Organization Name already exists");
+        }
+
+        //else set the new name for the orgnization
+        organization.setName(request.getName());
+        organization.setUpdatedAt(LocalDateTime.now());
+
+        return OrganizationResponse.from(organization);
+    }
+
+
 
     private ManagementUser getTenantAdminEntity(Long organizationId){
         getOrganization(organizationId);
