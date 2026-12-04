@@ -3,7 +3,9 @@ package in.aman.jgate.management.controller;
 
 import in.aman.jgate.management.dto.requestDto.RouteRequest;
 import in.aman.jgate.management.dto.requestDto.RouteStatusRequest;
+import in.aman.jgate.management.dto.responseDto.AuditRecordResponse;
 import in.aman.jgate.management.dto.responseDto.RouteResponse;
+import in.aman.jgate.management.dto.responseDto.RouteVersionResponse;
 import in.aman.jgate.management.service.RouteService;
 import jakarta.validation.Valid;
 import org.apache.coyote.Response;
@@ -77,5 +79,20 @@ public class TenantRouteController {
     ) {
         routeService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+
+    //getting the versions
+    @GetMapping("/route-version/{routeId}")
+    public ResponseEntity<List<RouteVersionResponse>> getVersion(
+            @PathVariable String routeId
+    ) {
+        return ResponseEntity.ok(routeService.getVersions(routeId));
+    }
+
+    //getting the audits
+    @GetMapping("/audit-records")
+    public ResponseEntity<List<AuditRecordResponse>> getAuditRecords() {
+        return ResponseEntity.ok(routeService.getAuditRecords());
     }
 }
