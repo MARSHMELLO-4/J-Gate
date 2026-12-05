@@ -38,6 +38,7 @@ public class AuditService {
         record.setActor(actor);
         record.setAction(action);
         record.setResourceType(resourceType);
+        record.setResourceId(resourceId);
         record.setCorrelationId(getCorrelationId());
         record.setDurationMs((System.nanoTime() - startedAt) / 1000000);
         record.setResult("SUCCESS");
