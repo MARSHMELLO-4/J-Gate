@@ -2,7 +2,6 @@ package in.aman.jgate.management;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 
 @SpringBootApplication
 public class ApiManagementServiceApplication {
@@ -15,7 +14,6 @@ public class ApiManagementServiceApplication {
 
 		SpringApplication.run(ApiManagementServiceApplication.class, args);
 
-		System.out.println("Api maangement service started at 8081");
+		System.out.println("Api management service started at 8081");
 	}
-
 }

@@ -14,6 +14,7 @@ import in.aman.jgate.management.entity.ManagementUser;
 import in.aman.jgate.management.entity.Organization;
 import in.aman.jgate.management.entity.OrganizationStatus;
 import in.aman.jgate.management.entity.Role;
+import in.aman.jgate.management.event.GatewayConfigurationEventService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -32,19 +33,22 @@ public class OrganizationService {
     private final PasswordEncoder passwordEncoder;
     private final TenantContext tenantContext;
     private final AuditService auditService;
+    private final GatewayConfigurationEventService gatewayConfigurationEventService;
 
     public OrganizationService(OrganizationRepository organizationRepository,
                                ManagementUserRepository managementUserRepository,
                                RoleRepository roleRepository,
                                PasswordEncoder passwordEncoder,
                                TenantContext tenantContext,
-                               AuditService auditService){
+                               AuditService auditService,
+                               GatewayConfigurationEventService gatewayConfigurationEventService){
         this.organizationRepository = organizationRepository;
         this.managementUserRepository = managementUserRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
         this.tenantContext = tenantContext;
         this.auditService = auditService;
+        this.gatewayConfigurationEventService = gatewayConfigurationEventService;
     }
 
     @Transactional
@@ -118,6 +122,11 @@ public class OrganizationService {
                 "Organization name and slug updated"
         );
 
+        gatewayConfigurationEventService.publish("ORGANIZATION_UPDATED",
+                organization.getId(),
+                null,
+                null);
+
         return OrganizationResponse.from(organization);
     }
 
@@ -143,6 +152,11 @@ public class OrganizationService {
                 "Status changed to " + request.getStatus()
         );
 
+        gatewayConfigurationEventService.publish("ORGANIZATION_" + request.getStatus(),
+                organization.getId(),
+                null,
+                null);
+
         return OrganizationResponse.from(organization);
     }
 
@@ -162,6 +176,13 @@ public class OrganizationService {
                 id.toString(),
                 startedAt,
                 "Organization soft deleted"
+        );
+
+        gatewayConfigurationEventService.publish(
+                "ORGANIZATION_DELETED",
+                organization.getId(),
+                null,
+                null
         );
     }
 

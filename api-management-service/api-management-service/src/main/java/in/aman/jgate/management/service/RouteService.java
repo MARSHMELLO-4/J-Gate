@@ -11,6 +11,7 @@ import in.aman.jgate.management.dto.responseDto.AuditRecordResponse;
 import in.aman.jgate.management.dto.responseDto.RouteResponse;
 import in.aman.jgate.management.dto.responseDto.RouteVersionResponse;
 import in.aman.jgate.management.entity.*;
+import in.aman.jgate.management.event.GatewayConfigurationEventService;
 import org.hibernate.persister.collection.mutation.UpdateRowsCoordinatorTablePerSubclass;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -32,19 +33,22 @@ public class RouteService {
     private final RouteConfigurationVersionRepository routeConfigurationVersionRepository;
     private final AuditService auditService;
     private final ControlPlaneAuditRepository auditRepository;
+    private final GatewayConfigurationEventService gatewayConfigurationEventService;
 
     public RouteService(ApiRouteRepository apiRouteRepository,
                         TenantContext tenantContext,
                         ObjectMapper objectMapper,
                         RouteConfigurationVersionRepository routeConfigurationVersionRepository,
                         AuditService auditService,
-                        ControlPlaneAuditRepository auditRepository){
+                        ControlPlaneAuditRepository auditRepository,
+                        GatewayConfigurationEventService gatewayConfigurationEventService){
         this.apiRouteRepository = apiRouteRepository;
         this.tenantContext = tenantContext;
         this.objectMapper = objectMapper;
         this.routeConfigurationVersionRepository = routeConfigurationVersionRepository;
         this.auditService = auditService;
         this.auditRepository = auditRepository;
+        this.gatewayConfigurationEventService = gatewayConfigurationEventService;
     }
 
     @Transactional
@@ -79,6 +83,14 @@ public class RouteService {
                 route.getRouteId(),
                 startedAt,
                 "Route configuration version 1 created"
+        );
+
+        //here we will publish the event
+        gatewayConfigurationEventService.publish(
+                "CREATED",
+                organization.getId(),
+                route.getRouteId(),
+                route.getConfigurationVersion()
         );
 
         return RouteResponse.from(route);
@@ -125,6 +137,14 @@ public class RouteService {
                 "Route Configuration version " + route.getConfigurationVersion() + " created"
         );
 
+        //trigger event
+        gatewayConfigurationEventService.publish(
+                "UPDATED",
+                organization.getId(),
+                route.getRouteId(),
+                route.getConfigurationVersion()
+        );
+
         return RouteResponse.from(route);
     }
 
@@ -152,6 +172,14 @@ public class RouteService {
                 "Route Configuration version " + route.getConfigurationVersion() + " created"
         );
 
+        gatewayConfigurationEventService.publish(
+                changeType,
+                organization.getId(),
+                route.getRouteId(),
+                route.getConfigurationVersion()
+        );
+
+
         return RouteResponse.from(route);
     }
 
@@ -173,6 +201,12 @@ public class RouteService {
                 startedAt,
                 "Final configuration saved as version " + route.getConfigurationVersion()
         );
+
+        //here also we need to trigger an event
+        gatewayConfigurationEventService.publish("DELETED",
+                organization.getId(),
+                route.getRouteId(),
+                route.getConfigurationVersion());
 
         apiRouteRepository.delete(route);
     }
